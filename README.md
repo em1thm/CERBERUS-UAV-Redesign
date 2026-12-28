@@ -6,6 +6,14 @@ I led the two-person BK Dalaman Drone Team in the [2021 NASA Space Apps Challeng
 
 [Original concept](01-original-2021/README.md) · [Aircraft mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [New experiment](search-v03/MAP_REPLAY.md)
 
+## A rotor can clear its neighbour while its arm cuts through the hub
+
+The eight tubular arms intersect the upper plate, the hub posts and the motor stands in the original CAD assembly. A two-sleeve trial clears those local conflicts. The next question is how much mass and joint rotation it adds.
+
+![Hub and motor interfaces before and after the design change](mechanics/section.png)
+
+[Inspect the fit, bending and endurance estimates](mechanics/README.md) · [Download the trial arm](mechanics/arm_trial.step)
+
 ## Three decisions behind one search result
 
 The map influences where to fly, when to stop revisiting a cell and what counts as a confirmed target. Replaying recorded observations with two verifiers isolates the final decision. A second experiment changes the stopping rule on 150 new simulated worlds.
@@ -75,4 +83,4 @@ Open the generated output/mission_viewer.html locally to replay a separate demon
 
 ## Project record
 
-The original team concept dates to 2021. The December 2026 simulation extensions, tests, plots and documentation were developed with AI assistance. The aircraft estimates and the synthetic search experiments use separate energy models. Neither has been validated in flight.
+The original team concept dates to 2021. The December 2026 simulation extensions, CAD interface studies, tests, plots and documentation were developed with AI assistance. The aircraft estimates and the synthetic search experiments use separate energy models. Neither has been validated in flight.
