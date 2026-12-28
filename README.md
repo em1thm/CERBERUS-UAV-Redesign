@@ -1,38 +1,61 @@
+# CERBERUS | How much search can a drone afford?
 
-# CERBERUS — revisiting a 2021 search-and-rescue drone concept
+In 2021, I led the two-person BK Dalaman Drone Team in the [NASA Space Apps Challenge](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/). We proposed using ultrasound to look beneath rubble. Revisiting the design in 2026 raised two questions. How long could the aircraft hover with a realistic payload? Which observations would be worth spending energy on?
 
-*NASA Space Apps Challenge 2021 · Engineering review and redesign, 2026*
+[Original concept](01-original-2021/README.md) · [Mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [Experiment results](search-v03/INITIAL_RESULTS.md)
 
-![Original CERBERUS drone concept, from the 2021 presentation](01-original-2021/CERBERUS_2021_drone_view_rotated.png)
+## 1. Revising the aircraft
 
-In 2021, our two-person team, **BK Dalaman Drone Team**, developed CERBERUS for the NASA Space Apps Challenge. We imagined a drone that could reach an earthquake-affected area, land at a suitable location, use ultrasonic sensing to investigate the ground, and share mapped observations with rescue teams.
+![Fusion 360 top view of the eight-rotor concept](02-engineering-2026/top-view.png)
 
-At the time, we drew inspiration from medical ultrasound. Looking back at that idea in 2026, I wanted to find out which parts were technically plausible and what an actual aircraft would need to carry them out. That question is the starting point for this repository.
+The 3.2 kg starting point let me [compare rotor counts](02-engineering-2026/02-multirotor-comparison.md) using ideal induced power and 10-inch rotors. The component study uses eight 12-inch rotors. At a motor radius of 450 mm, adjacent centres are 344.42 mm apart. Subtracting the 304.8 mm diameter leaves **39.62 mm** of static clearance. Blade flex and joint tolerances still need physical checks.
 
-## What I have looked at so far
+The CAD and payload review added 301 g for the revised sensing allowance and 88 g for the frame. A further 116 g sensitivity case covers an unresolved propeller mass interpretation.
 
-I started with the aircraft itself. The original illustration shows **eight rotors**, so I used it as the reference configuration and compared it with four- and six-rotor alternatives.
+| Scenario | Mass | Hover thrust per motor | Total input | Static hover estimate |
+|---|---:|---:|---:|---:|
+| Component budget | 3.535 kg | 441.9 gf | 419.88 W | 16.92 min |
+| Revised packaging | 3.924 kg | 490.5 gf | 466.56 W | 15.23 min |
+| Heavier propeller case | 4.040 kg | 505.0 gf | 480.48 W | 14.79 min |
 
-- With an initial **3.2 kg** reference mass, an eight-rotor aircraft would need approximately **400 gf of hover thrust per motor**.
-- Under an ideal actuator-disk model with equal 10-inch propellers and equal aircraft mass, the estimated induced powers are approximately **250 W (4 rotors), 204 W (6 rotors), and 176 W (8 rotors)**. These are controlled comparison cases, not predicted electrical consumption.
-- I then assembled a preliminary octocopter mass budget using published component specifications and estimated structural masses. The current total is **3,535 g**. At an assumed average electrical load of **420 W**, a **4S 10 Ah** battery would provide about **16.9 minutes** at 80% usable nominal energy. Both the mass and power estimates need further validation.
+The revised estimate loses 1.69 minutes. The calculation interpolates the [14.8 V motor data](02-engineering-2026/data/mn3110_kv700_4s_p12x4.csv), adds 20 W of auxiliary load and uses 80% of 148 Wh. It assumes equal loading and ignores voltage sag, installation effects, wind and manoeuvres. All masses are estimates. No flight measurements are available.
 
-These calculations changed my initial assumptions: adding real components increased the mass estimate, and rotor count alone was not enough to select the final design.
+## 2. Testing the search policy
 
-The other major question is sensing. Our 2021 proposal relied on ultrasonic waves to map what lay below rubble or soil. I am examining acoustic transmission and practical sensor alternatives before choosing equipment for a new model.
+The simulation studies visible and thermal cues at the surface. Subsurface sensing remains an open question. The synthetic grid uses its own 20 Wh budget with a 3 Wh return reserve. Linking its action costs to aircraft measurements is a separate experiment.
 
-## Repository guide
+![Comparison of search policies across 90 paired scenarios](search-v03/recall.png)
 
-- [Original 2021 material](01-original-2021/README.md) — competition presentation and original annotated drone image.
-- [2026 engineering notes](02-engineering-2026/README.md) — current calculations, assumptions and design decisions.
-- [Initial design calculation](02-engineering-2026/01-design-requirements.md) — the 3.2 kg starting case.
-- [Multirotor comparison](02-engineering-2026/02-multirotor-comparison.md) — four, six and eight rotors under shared assumptions.
-- [Mass and propulsion budget](02-engineering-2026/03-mass-and-propulsion-budget.md) — provisional components and endurance estimate.
+Across 90 paired scenarios the simpler probability policy matched CERBERUS on recall in **every pair**. It also used slightly less energy on average (16.851 vs 16.880 Wh). For this setup I would keep the simpler policy as the baseline.
 
-## What comes next
+Mean scenario recall was 39.8%. Pooling detections instead gives 272 of 688 targets, or 39.5%. The first average weights every scenario equally. The second weights scenarios by their target count. CERBERUS also made 37 false confirmations. These results describe synthetic observations and cannot establish field detection performance.
 
-The next task is to turn the mass and geometry assumptions into a **parametric Fusion 360 model**. After that I plan to revisit propulsion estimates with actual motor–propeller curves and examine the sensing problem more closely. CAD files, code and test results will be added when they exist.
+## 3. What if the priority map is wrong?
 
-**Current evidence (November 2026):** the original competition presentation and concept image, preliminary calculations, and a component-level estimate. The 2026 aircraft has not yet been built or flight-tested.
+I kept the target locations, occlusions, heat clutter and observation noise model fixed within each scenario. Only the initial planning map changes. Mirroring its columns or rows preserves the distribution of prior probabilities while moving the high-priority zones.
 
-[Original CERBERUS submission — NASA Space Apps 2021](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/)
+![Recall under three map alignments](search-v03/map-study.png)
+
+| Map supplied | Probability | CERBERUS | CERBERUS wins / ties / losses |
+|---|---:|---:|---:|
+| Aligned | 39.72% | 39.72% | 0 / 90 / 0 |
+| Columns reversed | 9.61% | 9.21% | 0 / 88 / 2 |
+| Rows reversed | 11.08% | 10.94% | 0 / 89 / 1 |
+
+The largest change comes from the map. Reversing columns costs CERBERUS **30.52 percentage points** of mean recall. Both policies use the prior for selection and confirmation, so this experiment cannot isolate which step causes the loss. The next experiment should vary these inputs independently.
+
+The [540 runs](search-v03/output/map_study.csv) reuse 90 new worlds across three maps and two policies, with seed 20261228, 30 trials per difficulty and 20 Wh per flight including a 3 Wh reserve. The aligned row uses different worlds from section 2. Recall is averaged across worlds with targets. All 90 contained targets. The reflections are stress cases, not estimated probabilities of real mapping errors.
+
+## Reproduce with Python 3.10+
+
+~~~sh
+python 02-engineering-2026/hover.py
+cd search-v03
+python -m unittest discover -s tests
+python cerberus_v03.py --trials 30 --seed 2026
+python map_study.py
+~~~
+
+[Hover sensitivity](02-engineering-2026/hover.csv) · [360 runs](search-v03/output/experiment_results.csv) · [Sensor research](02-engineering-2026/07-sensor-model-and-datasets.md)
+
+Open the generated output/mission_viewer.html locally to replay a separate demonstration scenario. It is excluded from the 90 paired comparisons.

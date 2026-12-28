@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CERBERUS v0.3 — Search Decision Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#091522;--panel:#122439;--line:#294056;--muted:#a3b7cb;--aqua:#50d5cb;--orange:#ffbe68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7fa;font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:1190px;margin:auto;padding:26px 20px}h1{font-size:25px;margin:5px 0 6px}h2{font-size:17px;margin:0 0 14px}small,.muted{color:var(--muted)}.overline{font-size:11px;color:var(--aqua);font-weight:750;letter-spacing:.14em}
+.bar{padding:16px 19px;border:1px solid var(--line);background:var(--panel);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:20px 0}
+label{display:flex;gap:8px;align-items:center;color:#c9d9e6}select,input,button{font:inherit}select,button{background:#213a51;color:white;border:1px solid #49627a;border-radius:8px;padding:9px 12px}button{cursor:pointer}select{min-width:195px}input[type=range]{width:260px;accent-color:var(--aqua)}input[type=checkbox]{accent-color:var(--aqua)}.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(300px,.9fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.map{position:relative;max-width:555px;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px;background:#07111c;padding:0;border:1px solid #39526b}
+.cell{position:relative;min-width:0;min-height:0;border:1px solid rgba(9,20,34,.7);cursor:pointer}.cell.selected{outline:3px solid var(--orange);outline-offset:-3px;z-index:2}.cell .truth{position:absolute;left:50%;top:50%;width:11px;height:11px;border:2px solid white;background:#b98bec;border-radius:50%;transform:translate(-50%,-50%)}
+#path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}#path polyline{fill:none;stroke:var(--aqua);stroke-width:.65;stroke-linecap:round;stroke-linejoin:round}.origin{fill:white}.current{fill:var(--aqua);stroke:white;stroke-width:.35}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kpi{background:#1b334b;padding:15px;border-radius:12px}.kpi small{display:block;font-size:12px}.kpi strong{font-size:25px}.detail{margin-top:14px;background:#1b334b;border-radius:10px;padding:13px;min-height:125px}
+.comparison{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}.comparison th,.comparison td{padding:9px 6px;text-align:right;border-bottom:1px solid #2a4560}.comparison th:first-child,.comparison td:first-child{text-align:left}.comparison tr.active{color:var(--aqua);font-weight:700}
+.note{border-left:3px solid var(--orange);padding:9px 12px;background:#1d2b3d;color:#c9d6e4;margin:14px 0}.legend{margin:10px 0;display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:12px}.swatch{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:4px}.navsmall{color:#92aec9;font-size:11px;margin-top:10px}
+@media(max-width:830px){.layout{grid-template-columns:1fr}.bar{gap:11px}input[type=range]{width:190px}}
+</style>
+</head>
+<body>
+<main>
+<div class="overline">CERBERUS / RESEARCH PROTOTYPE / v0.3</div>
+<h1>Exploration vs. Verification</h1>
+<div class="muted">Offline replay of one synthetic scenario. The policy sees its own observations and belief state; hidden targets are available only to the evaluation overlay.</div>
+<div class="bar">
+<div><small>Search policy</small><div><select id="policy"><option value="fixed">A — Fixed coverage</option><option value="probability">B — Probability guided</option><option value="information">C — Information gain</option><option value="cerberus" selected>D — CERBERUS v0.3</option></select></div></div>
+<div class="group"><button id="previous">← Previous</button><button id="next">Next →</button></div>
+<div><small>Observation step: <b id="counter"></b></small><div><input type="range" id="step" min="0" max="1" value="0"/></div></div>
+<label><input id="ground" type="checkbox"/> Reveal ground truth (evaluation only)</label>
+</div>
+<div class="layout">
+<section class="panel"><h2>Target belief map and UAV trajectory</h2>
+<div class="map" id="map"></div>
+<div class="legend"><span><i class="swatch" style="background:#50d5cb"></i>UAV path</span><span><i class="swatch" style="background:#ffbe68"></i>Current measurement</span><span><i class="swatch" style="background:#b98bec"></i>Hidden true target (optional)</span></div>
+<div class="muted">Cells show the most recent estimated target probability. Click a cell to inspect it. All coordinates and route lengths are in a synthetic 20 × 20 m field.</div>
+<div class="note">The map and sensors are simulated. This browser viewer does not command a drone or provide measured search-and-rescue performance.</div>
+</section>
+<section class="panel"><h2>Mission telemetry</h2>
+<div class="kpis">
+<div class="kpi"><small>Search energy used</small><strong id="energy">0.00 Wh</strong></div>
+<div class="kpi"><small>Observations</small><strong id="count">0</strong></div>
+<div class="kpi"><small>Explore / verify</small><strong id="types">0 / 0</strong></div>
+<div class="kpi"><small>Return + reserve</small><strong id="return">3.00 Wh</strong></div>
+</div><div class="detail" id="detail"></div>
+<h2 style="margin-top:20px">Same-scenario comparison</h2>
+<table class="comparison"><thead><tr><th>Method</th><th>Recall</th><th>Correct</th><th>False</th><th>Wh</th></tr></thead><tbody id="comparison"></tbody></table>
+<p class="muted">All methods face the same hidden scenario and receive observations sampled using identical cell/visit/channel random seeds. The main experiment results are in <code>experiment_results.csv</code>.</p>
+</section></div>
+<div class="navsmall">CERBERUS Research — reproducible synthetic prototype · no external JavaScript dependencies.</div>
+</main>
+<script>
+const DATA=/*__DATA__*/ null;
+const $=id=>document.getElementById(id);
+const sel=$('policy'),range=$('step'),checkbox=$('ground'),map=$('map');
+const fmt=(p)=>`${(p*100).toFixed(1)}%`;
+function currentTrace(){return DATA.traces[sel.value]||[];}
+function setPolicy(){range.max=currentTrace().length;range.value=currentTrace().length;render();}
+function render(){
+ const trace=currentTrace();let step=Math.min(Number(range.value),trace.length);$('counter').textContent=`${step} / ${trace.length}`;
+ let upto=trace.slice(0,step),probs=[...DATA.cell_priors],observed=Array(100).fill(false);
+ for(const d of upto){probs[d.cell]=d.posterior_target_probability;observed[d.cell]=true;}
+ const current=step?upto[step-1]:null;map.innerHTML='';
+ for(let i=0;i<100;i++){
+   const p=probs[i],cell=document.createElement('div');cell.className='cell';
+   const light=Math.max(0,Math.min(1,p));
+   cell.style.backgroundColor=`rgb(${Math.round(10+35*light)}, ${Math.round(35+80*light)}, ${Math.round(58+80*light)})`;
+   if(current?.cell===i) cell.classList.add('selected');
+   if(checkbox.checked && DATA.targets.includes(i)){let dot=document.createElement('span');dot.className='truth';cell.appendChild(dot)}
+   cell.title=`Cell ${i}: P(target)=${fmt(p)}${observed[i]?' (observed)':' (not observed)'}`;
+   cell.addEventListener('click',()=>{$('detail').innerHTML=`<b>Cell ${i}</b><p>Estimated target probability: <b>${fmt(p)}</b></p><p>${observed[i]?'Previously observed':'Not observed yet'}</p>`;});
+   map.appendChild(cell);
+ }
+ // Use 10x10 SVG viewBox, with cell centers at 0.5..9.5; origin at (0,10).
+ let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('id','path');svg.setAttribute('viewBox','0 0 10 10');
+ const points=['0,0',...upto.map(x=>`${(x.cell%10)+.5},${Math.floor(x.cell/10)+.5}`)].join(' ');
+ let poly=document.createElementNS('http://www.w3.org/2000/svg','polyline');poly.setAttribute('points',points);svg.appendChild(poly);
+ const circ=(x,y,klass,r)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('class',klass);svg.appendChild(c)};
+ circ(0,0,'origin',.11);if(current)circ((current.cell%10)+.5,Math.floor(current.cell/10)+.5,'current',.16);
+ map.appendChild(svg);
+ $('energy').textContent=`${(current?.cumulative_energy_wh??0).toFixed(2)} Wh`;
+ $('count').textContent=step;
+ $('types').textContent=`${upto.filter(x=>x.action_type==='explore').length} / ${upto.filter(x=>x.action_type==='verify').length}`;
+ $('return').textContent=`${(DATA.parameters.reserve_wh+(current?.required_return_energy_wh??0)).toFixed(2)} Wh`;
+ if(current){$('detail').innerHTML=`<b>Step ${current.step}: ${current.action_type.toUpperCase()} cell ${current.cell}</b><p>RGB ${current.rgb_positive?'positive':'negative'}; thermal ${current.thermal_positive?'positive':'negative'}.</p><p>Target belief ${fmt(current.prior_target_probability)} → <b>${fmt(current.posterior_target_probability)}</b>.</p><p>Expected IG at selection: ${current.expected_ig_bits.toFixed(3)} bits.</p>`;}
+ else $('detail').innerHTML='Select a policy and move the observation slider to replay its decisions.';
+ const tbody=$('comparison');tbody.innerHTML='';for(const [name,row] of Object.entries(DATA.results)){const tr=document.createElement('tr');if(name===sel.value)tr.classList.add('active');tr.innerHTML=`<td>${name}</td><td>${fmt(row.recall)}</td><td>${row.correct_confirmations}</td><td>${row.false_confirmations}</td><td>${row.energy_wh.toFixed(2)}</td>`;tbody.appendChild(tr)}
+}
+sel.addEventListener('change',setPolicy);range.addEventListener('input',render);checkbox.addEventListener('change',render);
+$('previous').addEventListener('click',()=>{range.value=Math.max(0,+range.value-1);render()});
+$('next').addEventListener('click',()=>{range.value=Math.min(+range.max,+range.value+1);render()});
+setPolicy();
+</script>
+</body>
+</html>
