@@ -14,6 +14,8 @@ The eight tubular arms intersect the upper plate, the hub posts and the motor st
 
 [Inspect the fit, bending and endurance estimates](mechanics/README.md) · [Download the trial arm](mechanics/arm_trial.step)
 
+**[Does a stiffer connection always help?](mechanics/MODES.md)** In the closest of 108 model cases, the first arm mode is 80.43 Hz and the estimated shaft frequency at hover is 83.37 Hz. The 2.94 Hz gap makes that configuration a priority for measurement.
+
 ## Three decisions behind one search result
 
 The map influences where to fly, when to stop revisiting a cell and what counts as a confirmed target. Replaying recorded observations with two verifiers isolates the final decision. A second experiment changes the stopping rule on 150 new simulated worlds.
