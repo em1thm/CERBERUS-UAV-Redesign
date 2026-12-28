@@ -42,7 +42,9 @@ def hypotheses(supplied):
 
 class Planner:
     """The online score ranks cells and stops revisits. Final labels are separate."""
-    def __init__(self, supplied, route):
+    def __init__(self, supplied, route, *, costs=COST, returns=RETURN):
+        self.costs = costs
+        self.returns = returns
         self.use_gate = route.endswith('_gate')
         route = route.removesuffix('_gate')
         self.verifier = [FLAT]*len(CELLS)
@@ -63,12 +65,12 @@ class Planner:
 
     def choose(self):
         best = None
-        costs = COST[self.location]
+        costs = self.costs[self.location]
         for i in CELLS:
             if self.visits[i] >= core.MAX_VISITS_PER_CELL:
                 continue
             cost = costs[i]
-            if self.energy + cost + RETURN[i] + core.RESERVE_WH > BUDGET + 1e-12:
+            if self.energy + cost + self.returns[i] + core.RESERVE_WH > BUDGET + 1e-12:
                 continue
             p = self.risks[0][i]
             if len(self.maps)>1:
@@ -84,7 +86,7 @@ class Planner:
         return None if best is None else -best[2]
 
     def record(self, i, observation):
-        self.energy += COST[self.location][i]
+        self.energy += self.costs[self.location][i]
         self.location = POSITION[i]
         self.visits[i] += 1
         self.verifier[i], _ = update(self.verifier[i], observation)

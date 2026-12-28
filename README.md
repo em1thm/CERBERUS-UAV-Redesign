@@ -2,9 +2,15 @@
 
 One positive RGB and thermal reading can put the same cell at **93.70%** or **82.47%** target probability, depending on what the map said before takeoff. With a 90% threshold, the drone may leave a cell before a second verifier has enough evidence to report it.
 
-I led the two-person BK Dalaman Drone Team in the [2021 NASA Space Apps Challenge](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/). Our initial concept proposed ultrasound for rubble search. The 2026 study examines visible and thermal observations at the surface, alongside a separate octocopter design study.
+I led the two-person BK Dalaman Drone Team in the [2021 NASA Space Apps Challenge](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/). Our initial concept proposed ultrasound for rubble search. The 2026 study connects the octocopter design to a search using visible and thermal observations at the surface.
 
-[Original concept](01-original-2021/README.md) · [Aircraft mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [New experiment](search-v03/MAP_REPLAY.md)
+[Original concept](01-original-2021/README.md) · [Aircraft mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [Map replay](search-v03/MAP_REPLAY.md)
+
+## Is there enough energy for one more look?
+
+With the trial arm sleeves, raising propulsion power by 10% during travel puts **300 of 360** simulated routes below the 3 Wh reserve after return. Planning with the higher cost keeps all 360 within budget. The closest case has just 0.00266 Wh to spare.
+
+[Follow the calculation from arm mass to search decisions](search-v03/MISSION.md) · [Results by map and policy](search-v03/output/mission_summary.csv)
 
 ## A rotor can clear its neighbour while its arm cuts through the hub
 
@@ -44,7 +50,7 @@ The revised estimate loses 1.69 minutes. The calculation interpolates the [14.8 
 
 ## 2. Testing the search policy
 
-The simulation studies visible and thermal cues at the surface. Subsurface sensing remains an open question. The synthetic grid uses its own 20 Wh budget with a 3 Wh return reserve. Linking its action costs to aircraft measurements is a separate experiment.
+The simulation studies visible and thermal cues at the surface. Subsurface sensing remains an open question. The synthetic grid uses its own 20 Wh budget with a 3 Wh return reserve. The original experiments below use fixed action costs. The [mission study](search-v03/MISSION.md) recomputes those costs from the aircraft mass and static motor curve.
 
 ![Comparison of search policies across 90 paired scenarios](search-v03/recall.png)
 
@@ -77,6 +83,7 @@ python -m unittest discover -s tests
 python cerberus_v03.py --trials 30 --seed 2026
 python map_study.py
 python map_replay.py
+python mission.py
 ~~~
 
 [Hover sensitivity](02-engineering-2026/hover.csv) · [360 runs](search-v03/output/experiment_results.csv) · [Sensor research](02-engineering-2026/07-sensor-model-and-datasets.md)
@@ -85,4 +92,4 @@ Open the generated output/mission_viewer.html locally to replay a separate demon
 
 ## Project record
 
-The original team concept dates to 2021. The December 2026 simulation extensions, CAD interface studies, tests, plots and documentation were developed with AI assistance. The aircraft estimates and the synthetic search experiments use separate energy models. Neither has been validated in flight.
+The original team concept dates to 2021. The December 2026 simulation extensions, CAD interface studies, tests, plots and documentation were developed with AI assistance. The mission study uses hover power as a proxy for slow travel. Flight measurements are still needed.
