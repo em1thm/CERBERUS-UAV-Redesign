@@ -1,8 +1,20 @@
-# CERBERUS | How much search can a drone afford?
+# CERBERUS | When should a rescue drone look twice?
 
-In 2021, I led the two-person BK Dalaman Drone Team in the [NASA Space Apps Challenge](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/). We proposed using ultrasound to look beneath rubble. Revisiting the design in 2026 raised two questions. How long could the aircraft hover with a realistic payload? Which observations would be worth spending energy on?
+One positive RGB and thermal reading can put the same cell at **93.70%** or **82.47%** target probability, depending on what the map said before takeoff. With a 90% threshold, the drone may leave a cell before a second verifier has enough evidence to report it.
 
-[Original concept](01-original-2021/README.md) · [Mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [Experiment results](search-v03/INITIAL_RESULTS.md)
+I led the two-person BK Dalaman Drone Team in the [2021 NASA Space Apps Challenge](https://2021.spaceappschallenge.org/challenges/statements/drones-and-satellites-for-urban-development/teams/bk-dalaman-drone-team/project/). Our initial concept proposed ultrasound for rubble search. The 2026 study examines visible and thermal observations at the surface, alongside a separate octocopter design study.
+
+[Original concept](01-original-2021/README.md) · [Aircraft mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [New experiment](search-v03/MAP_REPLAY.md)
+
+## Three decisions behind one search result
+
+The map influences where to fly, when to stop revisiting a cell and what counts as a confirmed target. Replaying recorded observations with two verifiers isolates the final decision. A second experiment changes the stopping rule on 150 new simulated worlds.
+
+![Adaptive ranking with two stopping rules](search-v03/replay.png)
+
+**The trade-off.** With map columns reversed, switching the adaptive ranker's stop rule increases mean recall from 10.42% to 19.02% under the same uniform verifier. False confirmations rise from zero to four across 150 runs. With an aligned map, the original probability-guided system using the supplied map throughout reaches 37.45% recall, well above the adaptive alternative at 19.73%.
+
+[See both comparisons, limits and a Bayes exercise](search-v03/MAP_REPLAY.md) · [Python](search-v03/map_replay.py) · [Follow-up results](search-v03/output/gate_summary.csv)
 
 ## 1. Revising the aircraft
 
@@ -42,7 +54,7 @@ I kept the target locations, occlusions, heat clutter and observation noise mode
 | Columns reversed | 9.61% | 9.21% | 0 / 88 / 2 |
 | Rows reversed | 11.08% | 10.94% | 0 / 89 / 1 |
 
-The largest change comes from the map. Reversing columns costs CERBERUS **30.52 percentage points** of mean recall. Both policies use the prior for selection and confirmation, so this experiment cannot isolate which step causes the loss. The next experiment should vary these inputs independently.
+The largest change comes from the map. Reversing columns costs CERBERUS **30.52 percentage points** of mean recall. Both policies use the prior for selection and confirmation, so this experiment cannot isolate which step causes the loss. The [replay study](search-v03/MAP_REPLAY.md) separates the final confirmation decision from the route and tests a change to the stopping rule.
 
 The [540 runs](search-v03/output/map_study.csv) reuse 90 new worlds across three maps and two policies, with seed 20261228, 30 trials per difficulty and 20 Wh per flight including a 3 Wh reserve. The aligned row uses different worlds from section 2. Recall is averaged across worlds with targets. All 90 contained targets. The reflections are stress cases, not estimated probabilities of real mapping errors.
 
@@ -54,8 +66,13 @@ cd search-v03
 python -m unittest discover -s tests
 python cerberus_v03.py --trials 30 --seed 2026
 python map_study.py
+python map_replay.py
 ~~~
 
 [Hover sensitivity](02-engineering-2026/hover.csv) · [360 runs](search-v03/output/experiment_results.csv) · [Sensor research](02-engineering-2026/07-sensor-model-and-datasets.md)
 
 Open the generated output/mission_viewer.html locally to replay a separate demonstration scenario. It is excluded from the 90 paired comparisons.
+
+## Project record
+
+The original team concept dates to 2021. The December 2026 simulation extensions, tests, plots and documentation were developed with AI assistance. The aircraft estimates and the synthetic search experiments use separate energy models. Neither has been validated in flight.

@@ -1,0 +1,17 @@
+orientation,route,reference,worlds,nonempty,seen_pct,flat_recall_pct,flat_false,supplied_recall_pct,supplied_false,delta_pp,low_pp,high_pp,mean_wh
+aligned,supplied,supplied,150,150,48.28,2.39,0,38.53,25,0.0,0.0,0.0,16.843
+aligned,flat,supplied,150,150,13.69,8.67,3,7.4,0,6.28,4.5,8.11,16.774
+aligned,mixture,supplied,150,150,38.49,25.16,2,27.59,3,22.77,20.41,25.24,16.797
+aligned,adaptive,supplied,150,150,37.12,11.19,0,27.06,11,8.8,7.04,10.66,16.794
+mirror_x,supplied,supplied,150,150,14.2,0.59,0,11.17,38,0.0,0.0,0.0,16.737
+mirror_x,flat,supplied,150,150,13.69,8.67,3,7.81,1,8.09,6.45,9.72,16.774
+mirror_x,mixture,supplied,150,150,27.58,18.0,3,16.18,8,17.41,15.25,19.72,16.723
+mirror_x,adaptive,supplied,150,150,30.43,10.26,2,10.52,7,9.67,8.14,11.35,16.788
+mirror_y,supplied,supplied,150,150,16.04,0.57,0,11.98,39,0.0,0.0,0.0,16.774
+mirror_y,flat,supplied,150,150,13.69,8.67,3,8.23,2,8.1,6.43,9.74,16.774
+mirror_y,mixture,supplied,150,150,23.86,13.2,1,12.99,4,12.63,10.84,14.5,16.8
+mirror_y,adaptive,supplied,150,150,29.86,9.96,0,9.42,6,9.39,7.86,11.01,16.82
+shift_3,supplied,supplied,150,150,21.28,0.72,0,16.39,37,0.0,0.0,0.0,16.704
+shift_3,flat,supplied,150,150,13.69,8.67,3,7.7,1,7.95,6.3,9.68,16.774
+shift_3,mixture,supplied,150,150,20.99,8.5,0,15.54,12,7.77,6.37,9.22,16.729
+shift_3,adaptive,supplied,150,150,19.96,5.92,0,13.87,15,5.2,4.11,6.37,16.799
