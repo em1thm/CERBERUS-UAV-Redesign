@@ -75,8 +75,11 @@ def ledger(log,profile):
                 remaining_wh=left,margin_wh=left-core.RESERVE_WH)
 
 
-def fly(world,supplied,route,profile):
+def fly(world,supplied,route,profile,*,return_costs=None):
+    """Override the planning allowance only. The ledger still prices nominal travel."""
     costs,returns=tables(profile)
+    if return_costs is not None:
+        returns=return_costs
     planner=search.Planner(supplied,route,costs=costs,returns=returns)
     log=[]
     while (cell:=planner.choose()) is not None:
