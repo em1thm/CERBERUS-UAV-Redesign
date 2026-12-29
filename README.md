@@ -6,6 +6,8 @@ I led the two-person BK Dalaman Drone Team in the [2021 NASA Space Apps Challeng
 
 [Original concept](01-original-2021/README.md) · [Aircraft mass budget](02-engineering-2026/03-mass-and-propulsion-budget.md) · [Search model](search-v03/README.md) · [Map replay](search-v03/MAP_REPLAY.md)
 
+**[Can a warning arrive too late even when it arrives early?](search-v03/WARNING.md)** · A slowdown at 115 seconds leaves 14 of 360 simulated routes below reserve despite a ten-second alert. Accounting for the next observation closes that gap in the model. A delayed alert exposes the cost of trusting that warning.
+
 ## What if the flight home takes longer?
 
 At a return speed of 1.5 m/s, both extra energy allowances protect the 3 Wh reserve in all 360 runs. At 1.25 m/s, the fixed allowance falls short 77 times and the distance-based allowance falls short 307 times. The latter buys about one extra observation per search.
@@ -92,6 +94,7 @@ python map_replay.py
 python mission.py
 python return_speed.py
 python build_return_viewer.py
+python warning.py
 ~~~
 
 [Hover sensitivity](02-engineering-2026/hover.csv) · [360 runs](search-v03/output/experiment_results.csv) · [Sensor research](02-engineering-2026/07-sensor-model-and-datasets.md)
