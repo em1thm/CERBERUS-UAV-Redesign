@@ -38,19 +38,26 @@ def window_costs(position, horizon):
     return tuple(result)
 
 
-def search(world, supplied, route, alert_at, horizon=0):
+def search(world, supplied, route, alert_at, horizon=0, *, power_factor=1.):
     """The planner sees an alert only when it arrives, never the future onset."""
+    if not math.isfinite(power_factor) or power_factor < 1:
+        raise ValueError('Expected a finite power allowance of at least one')
+    # Scale all variable energy, leaving the fixed 3 Wh reserve untouched.
+    extra = r.LIMIT * (1 - 1/power_factor)
+    def budget(costs):
+        return tuple(v + extra for v in costs) if extra else costs
+
     costs, _ = m.tables(r.PROFILE)
-    planner = s.Planner(supplied, route, costs=costs, returns=NORMAL)
+    planner = s.Planner(supplied, route, costs=costs, returns=budget(NORMAL))
     elapsed = 0.
     log = []
     alerted = None
     while True:
         if elapsed >= alert_at and alerted is None:
-            planner.returns = CAUTIOUS
+            planner.returns = budget(CAUTIOUS)
             alerted = elapsed
         if horizon and alerted is None:
-            planner.returns = window_costs(planner.location, horizon)
+            planner.returns = budget(window_costs(planner.location, horizon))
         cell = planner.choose()
         if cell is None:
             break

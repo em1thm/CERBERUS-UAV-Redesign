@@ -55,7 +55,7 @@ The sweep reuses the [motor interpolation](../02-engineering-2026/hover.py) with
 | 1,600 | +163 g | 4.087 kg | 14.61 min |
 | 2,700 | +334 g | 4.258 kg | 14.02 min |
 
-These are alternative density inputs for solid proxy geometries. Equal geometry does not give equal structural performance across materials. The sweep holds stiffness assumptions independent of density. Results exclude fasteners, adhesive, vibration, laminate orientation, motor weight relief, manoeuvre dynamics and fatigue. The synthetic search budget remains separate.
+These are alternative density inputs for solid proxy geometries. Equal geometry does not give equal structural performance across materials. The sweep holds stiffness assumptions independent of density. Results exclude fasteners, adhesive, vibration, laminate orientation, motor weight relief, manoeuvre dynamics and fatigue. The [mission study](../search-v03/MISSION.md) uses these power estimates in a separate 20 Wh local search allocation.
 
 **Design decision.** Keep the sleeves as a packaging alternative. Measure joint rotation and installed mass before treating the concept as a viable flight assembly. A useful comparison would measure tip displacement and root angle separately, so that tube flex and connection compliance can be distinguished.
 

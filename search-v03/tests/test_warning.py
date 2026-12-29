@@ -53,3 +53,18 @@ class AlertTests(unittest.TestCase):
                 key = (row['seed'], row['orientation'], row['route'], alarm)
                 path = (row['departure_s'], row['distance_m'], row['correct'], row['steps'])
                 self.assertEqual(path, seen.setdefault(key, path))
+
+
+class PowerAllowanceTests(unittest.TestCase):
+    def test_power_allowance_preserves_fixed_reserve(self):
+        for seed in (8031261,8031312,8231267):
+            world = w.m.core.make_scenario(seed,'easy')
+            plan = w.search(world,w.s.BASE,'supplied',105,10,power_factor=1.01)
+            home = w.home_seconds(plan['distance_m'],plan['departure_s'],115)
+            spent = plan['spent_wh'] + home*w.r.PROFILE.travel_w/3600
+            self.assertGreaterEqual(20-1.01*spent,3-1e-9)
+
+    def test_invalid_allowance(self):
+        for factor in (0.98, math.nan, math.inf):
+            with self.assertRaises(ValueError):
+                w.search(None, w.s.BASE, 'supplied', 10, power_factor=factor)

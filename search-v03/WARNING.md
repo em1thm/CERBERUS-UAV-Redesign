@@ -1,5 +1,7 @@
 # Can a warning arrive too late even when it arrives early?
 
+**[Follow-up audit](../validation/README.md)** · The results below assume the planner knows the power draw. A separate replay varies power and alert timing together.
+
 In one simulated search the drone reads a warning at 110.63 seconds. The return slows at 115 seconds. The aircraft heads home immediately and still misses its 3 Wh reserve by 0.0105 Wh.
 
 The mistake happened earlier, when the planner committed to the next observation.

@@ -1,0 +1,1 @@
+run_id,clock_id,seed,orientation,route,lead_s,placement,repeat,flag_arrival_s,first_eligible_s,first_read_s,action_start_s,action_end_s,return_s,onset_s,clock_uncertainty_s,missed,raw_file,notes
